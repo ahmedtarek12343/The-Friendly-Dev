@@ -4,6 +4,7 @@ import AboutPreview from "~/components/AboutPreview";
 import type { Project } from "~/types";
 import type { PostMeta } from "~/types";
 import LatestPosts from "~/components/LatestPosts";
+import projectsData from "../../../public/projects.json";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -14,25 +15,20 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({
   request,
-}: Route.LoaderArgs): Promise<{ projects: Project[]; posts: PostMeta[] }> {
+}: Route.LoaderArgs): Promise<{ posts: PostMeta[] }> {
   const url = new URL(request.url);
 
-  const [projectRes, postsRes] = await Promise.all([
-    fetch(`${import.meta.env.VITE_API_URL}/projects`),
-    fetch(new URL("/posts-meta.json", url)),
-  ]);
+  const postsRes = await fetch(new URL("/posts-meta.json", url));
 
-  if (!projectRes.ok || !postsRes.ok) throw new Error("Failed to fetch data");
-  const [projects, posts] = await Promise.all([
-    projectRes.json(),
-    postsRes.json(),
-  ]);
+  if (!postsRes.ok) throw new Error("Failed to fetch data");
+  const posts = await postsRes.json();
 
-  return { projects, posts };
+  return { posts };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { projects, posts } = loaderData;
+  const { posts } = loaderData;
+  const projects: Project[] = projectsData.projects;
 
   return (
     <>

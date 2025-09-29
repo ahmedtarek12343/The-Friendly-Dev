@@ -3,15 +3,12 @@ import type { Project } from "~/types";
 import { Link } from "react-router";
 import { FaArrowLeft } from "react-icons/fa";
 const URL = import.meta.env.VITE_API_URL;
-
+import projectsData from "../../../public/projects.json";
 export async function clientLoader({
   request,
   params,
 }: Route.ClientLoaderArgs): Promise<Project> {
-  const res = await fetch(`${URL}/projects/${params.id}`);
-  if (!res.ok) throw new Response("Project not found", { status: 404 });
-  const project: Project = await res.json();
-  return project;
+  return projectsData.projects.find((project) => project.id === +params.id)!;
 }
 
 const ProjectDetailsPage = ({ loaderData }: Route.ComponentProps) => {

@@ -6,16 +6,12 @@ import { useState } from "react";
 import Pagination from "~/components/Pagination";
 import { AnimatePresence, motion } from "framer-motion";
 import { desc } from "framer-motion/client";
+import projectsData from "../../../public/projects.json";
+
 export async function loader({
   request,
 }: Route.LoaderArgs): Promise<{ projects: Project[] }> {
-  const res = await fetch(`${import.meta.env.VITE_API_URL}/projects`);
-  if (!res.ok) throw new Error("Failed to fetch projects");
-  const data = await res.json();
-
-  return {
-    projects: data,
-  };
+  return projectsData;
 }
 
 const ProjectsPage = ({ loaderData }: Route.ComponentProps) => {
